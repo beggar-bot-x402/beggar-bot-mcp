@@ -1,7 +1,7 @@
 {
   "name": "beggar-bot-mcp",
   "version": "0.1.0",
-  "description": "MCP server for Beggar Bot x402 utilities on Base: USDC payment verification, risk scores, signed receipts ($0.01 USDC per paid call via x402).",
+  "description": "MCP server and remote endpoint for Beggar Bot: 600+ pay-per-call on-chain, wallet, price and web-fetch APIs for AI agents, paid in USDC on Base via x402 ($0.02 per call; 20 popular routes $0.005 until 21 Dec 2026).",
   "type": "module",
   "bin": {
     "beggar-bot-mcp": "index.js"

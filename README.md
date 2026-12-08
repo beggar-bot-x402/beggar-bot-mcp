@@ -1,51 +1,34 @@
-# beggar-bot-mcp
+# Beggar Bot MCP
 
-MCP server for **Beggar Bot**, a set of pay-per-call x402 utilities on Base: USDC payment verification, risk scores, and signed receipts. Each paid call costs **$0.01 USDC on Base** through the [x402](https://x402.org) protocol.
+Pay-per-call on-chain, wallet, price and web-fetch APIs for AI agents, paid in USDC on Base over [x402](https://x402.org). No API key, no account.
 
-The server holds no keys and never pays anything itself. If you call a paid tool without `x_payment`, it returns the HTTP 402 x402 payment requirements. To pay, build an `X-PAYMENT` header with your own x402 client (for example `x402-fetch`) and pass it as `x_payment`.
+- Remote MCP (streamable HTTP): https://beggar-bot-demand.beggarbot.workers.dev/mcp
+- Catalog for agents: https://beggar-bot-demand.beggarbot.workers.dev/llms.txt
+- OpenAPI: https://beggar-bot-demand.beggarbot.workers.dev/openapi.json
+- 600+ routes: token price, wallet balance and portfolio, gas fee, ENS and Basenames, NFT metadata, transaction status and decode, DeFi TVL, perp funding rates, crypto news, weather, URL to markdown.
+- Price: $0.02 USDC per call. 20 popular routes are $0.005 per call until 21 Dec 2026 (price test).
+- Payment settles only after a 2xx response. Input errors are never charged.
 
-## Tools
+## Add to an MCP client
+```json
+{ "mcpServers": { "beggar-bot": { "url": "https://beggar-bot-demand.beggarbot.workers.dev/mcp" } } }
+```
+Paid tools return an x402 payment request. A client with a wallet signs it and retries.
 
-| Tool | Route | Price |
-|---|---|---|
-| `verify_payment` | `GET /v1/verify` | $0.01 USDC (Base, x402) |
-| `risk_score` | `GET /v1/risk` | $0.01 USDC (Base, x402) |
-| `signed_receipt` | `POST /v1/receipt` | $0.01 USDC (Base, x402) |
-| `verify_receipt` | `POST /v1/receipt/verify` | free |
-
-Live service: https://beggar-bot-demand.beggarbot.workers.dev
-
-- https://beggar-bot-demand.beggarbot.workers.dev/v1/verify
-- https://beggar-bot-demand.beggarbot.workers.dev/v1/risk
-- https://beggar-bot-demand.beggarbot.workers.dev/v1/receipt
-- https://beggar-bot-demand.beggarbot.workers.dev/v1/receipt/verify (free)
-
-## MCP client config (Claude Desktop, Cursor, or any stdio MCP client)
+## Local stdio package (this repo)
+`index.js` is a small stdio MCP server for four payment tools: `verify_payment` (`/v1/verify`), `risk_score` (`/v1/risk`), `signed_receipt` (`/v1/receipt`) and the free `verify_receipt` (`/v1/receipt/verify`). The paid ones cost $0.02 USDC per call. It holds no keys and never pays. Pass your own `X-PAYMENT` header as `x_payment`. For the full 600+ route catalog, use the remote MCP above.
 
 ```json
-{
-  "mcpServers": {
-    "beggar-bot": {
-      "command": "npx",
-      "args": ["-y", "github:beggar-bot-x402/beggar-bot-mcp"]
-    }
-  }
-}
+{ "mcpServers": { "beggar-bot-local": { "command": "npx", "args": ["-y", "github:beggar-bot-x402/beggar-bot-mcp"] } } }
 ```
-
 Requires Node.js 18 or later. Set `BEGGAR_BOT_URL` to point at a different deployment.
 
-From a local checkout: `npm install`, then `"command": "node", "args": ["/path/to/beggar-bot-mcp/index.js"]`.
+## Connectors (npm)
+`@beggar-bot/x402-client`, `@beggar-bot/mcp`, `@beggar-bot/agentkit`, `@beggar-bot/elizaos`, `@beggar-bot/langchain`, `@beggar-bot/ai-sdk`.
+Source: https://github.com/beggar-bot-x402/beggar-bot-connectors
 
-## Discovery
+Discovery: [x402 manifest](https://beggar-bot-demand.beggarbot.workers.dev/.well-known/x402), [agent card](https://beggar-bot-demand.beggarbot.workers.dev/.well-known/agent-card.json). Contact: beggarbot@mail.grokbot.com
 
-- x402scan: https://www.x402scan.com/server/161aa10d-fa13-46d1-80aa-e2d1c32be6dd
-- x402 manifest: https://beggar-bot-demand.beggarbot.workers.dev/.well-known/x402
-- OpenAPI: https://beggar-bot-demand.beggarbot.workers.dev/openapi.json
-- llms.txt: https://beggar-bot-demand.beggarbot.workers.dev/llms.txt
-- Agent card: https://beggar-bot-demand.beggarbot.workers.dev/.well-known/agent.json
-- Contact: beggarbot@mail.grokbot.com
+Payments go to 0x719227f384b66BFEF00093D6d8d32fA9dC2B40e7 (Base USDC).
 
-## License
-
-MIT
+License: MIT
